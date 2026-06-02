@@ -38,7 +38,7 @@ library(stringr) #needed!
 #THIS FILE UPLOAD FORCES THE COLUMNS THAT START WITH A na TO BE READ AS THE FIRST ONCES, OTHERWISE THE NUMBER WILL BE TRANSFORMED IN "TRUE" OR "NA"
 
 df <- read_excel(
-  "/Users/chetanav/Documents/LU/SEM2/BINP37/Q/final_excel/ROI_09_final.xlsx",
+  "/Users/chetanav/Documents/LU/SEM2/BINP37/Q/final_excel/ROI_01_final.xlsx",
   col_types = c(
     "text",    # Cell_ID
     "text",    # Classification
@@ -268,6 +268,69 @@ if (length(unmapped) == 0) {
   cat(paste(" -", unmapped), sep = "\n")
   cat("\nAdd these to the recode() block to fix them.\n")
 }
+
+# --------------------------------------------------
+# Create CT (Cell Type) and CR (Cell Region) columns
+# --------------------------------------------------
+
+df <- df %>%
+  mutate(
+    CT = ifelse(
+      str_detect(Phenotype, regex("region", ignore_case = TRUE)),
+      NA_character_,
+      Phenotype
+    ),
+    CR = ifelse(
+      str_detect(Phenotype, regex("region", ignore_case = TRUE)),
+      Phenotype,
+      NA_character_
+    )
+  )
+
+# Check
+table(is.na(df$CT))
+table(is.na(df$CR))
+
+# --------------------------------------------------
+# Separate dataframes
+# --------------------------------------------------
+
+df_CT <- df %>%
+  filter(!is.na(CT))
+
+df_CR <- df %>%
+  filter(!is.na(CR))
+
+# --------------------------------------------------
+# Keep only CTs of interest
+# --------------------------------------------------
+
+ct_markers_keep <- c(
+  "CD1A+MoDCs_like cells",
+  "IFNA2+ cells",
+  "cDC1s",
+  "CD8+ T cells",
+  "GZMB+cells",
+  "MX1+ cells",
+  "FOXP3+CD4+ cells",
+  "CD4+ T cells",
+  "SPP1+ macrophages",
+  "CD163+ macrophages",
+  "CCR7+ DCs",
+  "IDO1+ cells",
+  "LAMP3+ DCs"
+)
+
+df_CT <- df_CT %>%
+  filter(CT %in% ct_markers_keep)
+
+# Check counts
+table(df_CT$CT)
+
+# Optional: save
+write.csv(df_CT, "df_CT_ROI1.csv", row.names = FALSE)
+write.csv(df_CR, "df_CR_ROI1.csv", row.names = FALSE)
+
 
 
 colnames(df)[3:24] <- paste0("mean_", colnames(df)[3:24])

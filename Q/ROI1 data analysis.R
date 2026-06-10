@@ -301,6 +301,8 @@ df_CT <- df %>%
 df_CR <- df %>%
   filter(!is.na(CR))
 
+
+#NOT USING CT BUT USING CR SO NOT REQD
 # --------------------------------------------------
 # Keep only CTs of interest
 # --------------------------------------------------
@@ -327,13 +329,23 @@ df_CT <- df_CT %>%
 # Check counts
 table(df_CT$CT)
 
+df_CT <- df_CT %>%
+  filter(!CT %in% c(
+    "CCR7+ DCs",
+    "IFNA2+ cells",
+    "IDO1+ cells"
+  ))
+
+
+table(df_CT$CT)
+
+
 # Optional: save
 write.csv(df_CT, "df_CT_ROI1.csv", row.names = FALSE)
 write.csv(df_CR, "df_CR_ROI1.csv", row.names = FALSE)
 
 
-
-colnames(df)[3:24] <- paste0("mean_", colnames(df)[3:24])
+colnames(df_CR)[3:24] <- paste0("mean_", colnames(df_CR)[3:24])
 
 #check the numbers per group, if some combinations are missing, add them below , row 115
 df_table_roi1<-as.data.frame(table(df$Phenotype))
@@ -348,16 +360,18 @@ write.csv(df_table_roi1, file = "C:/Users/Kristi/OneDrive - Lund University/Skri
 #CREATE SPIAT and seurat spatial-like object
 
 # 1. Select only columns with "mean" intensities
-marker_cols <- grep("mean_", colnames(df), value = TRUE)
+marker_cols <- grep("mean_", colnames(df_CR), value = TRUE)
 
 # 2. Build intensity matrix: rows = markers, columns = cells
-int_matrix <- as.matrix(df[, marker_cols])   # rows = cells, columns = markers
+int_matrix <- as.matrix(df_CR[, marker_cols])   # rows = cells, columns = markers
 int_matrix <- t(int_matrix)  # transpose so rows = markers, columns = cells
 int_matrix <- apply(int_matrix, 2, as.numeric)  # convert to numeric
 
 # 3. Set rownames = marker names, colnames = cell names
 rownames(int_matrix) <- sub("mean_", "", marker_cols)
-colnames(int_matrix) <- df$Name  # cell IDs
+colnames(int_matrix) <- df_CR$Name  # cell IDs
+
+unique(df_CR)
 
 ##not this one: it changes the format : int_matrix <- int_matrix[, colSums(is.na(int_matrix)) == 0]
 
@@ -365,19 +379,20 @@ colnames(int_matrix) <- df$Name  # cell IDs
 int_matrix[is.na(int_matrix)] <- 0
 
 # 4. Phenotypes as matrix
-phenotypes <- as.matrix(df$Phenotype) # write df$CT instead of phenotype
-rownames(phenotypes) <- df$Name  # Important: cell IDs as rownames
+phenotypes <- as.matrix(df_CR$CR)
+unique(phenotypes)
+rownames(phenotypes) <- df_CR$Name  # Important: cell IDs as rownames
 colnames(phenotypes) <- "Phenotype"
-colnames(df)
+colnames(df_CR)
 
 # 5. Coordinates
 ##x <- as.numeric(df$`Centroid X Âµm`)
 ##y <- as.numeric(df$`Centroid Y Âµm`)
 
-x <- as.numeric(df$`X_um`)
-y <- as.numeric(df$`Y_um`)
+x <- as.numeric(df_CR$`X_um`)
+y <- as.numeric(df_CR$`Y_um`)
 
-# 6. Create SPIAT object
+# 6. Create SPIAT objec
 general_format_image <- format_image_to_spe(
   format = "general",
   intensity_matrix = int_matrix,
@@ -406,7 +421,7 @@ dim(general_format_image) #22 markers, 22492 cells
 
 #save 
 getwd()
-saveRDS(general_format_image, file ="C:/Users/Kristi/OneDrive - Lund University/Skrivbordet/My_papers/Xenium_biology_paper/MACSima/R scripts/general_format_image_ROI1.rds")
+saveRDS(general_format_image, file ="/Users/chetanav/Documents/LU/SEM2/BINP37/Q/Spiat_Output/general_format_image_roi1.rds")
 
 ##create seurat object
 seurat_obj <- CreateSeuratObject(
@@ -416,11 +431,11 @@ seurat_obj <- CreateSeuratObject(
 )
 
 # Phenotype
-seurat_obj$Phenotype <- df$Phenotype
+seurat_obj$Phenotype <- df_CR$CR
 
 # Spatial coordinates
-seurat_obj$Centroid_X_um <- as.numeric(df$`X_um`)
-seurat_obj$Centroid_Y_um <- as.numeric(df$`Y_um`)
+seurat_obj$Centroid_X_um <- as.numeric(df_CR$`X_um`)
+seurat_obj$Centroid_Y_um <- as.numeric(df_CR$`Y_um`)
 
 head(seurat_obj@meta.data)
 
@@ -431,9 +446,9 @@ Assays(seurat_obj)
 head(GetAssayData(seurat_obj, layer = "data"))
 
 coords <- data.frame(
-  row.names = df$Name,
-  spatial_1 = as.numeric(df$`X_um`),
-  spatial_2 = as.numeric(df$`Y_um`)
+  row.names = df_CR$Name,
+  spatial_1 = as.numeric(df_CR$`X_um`),
+  spatial_2 = as.numeric(df_CR$`Y_um`)
 )
 
 
@@ -466,7 +481,9 @@ identical(
   rownames(coords) # must be true
 )
 
-saveRDS(seurat_obj, file ="C:/Users/Kristi/OneDrive - Lund University/Skrivbordet/My_papers/Xenium_biology_paper/MACSima/R scripts/seurat_obj_ROI1.rds")
+getwd()
+saveRDS(seurat_obj, file ="/Users/chetanav/Documents/LU/SEM2/BINP37/Q/Seurat_Output/seurat_obj_cr_roi1.rds")
+
 
 #Normalize marker intensities
 seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize")
@@ -478,28 +495,90 @@ seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize")
 seurat_obj <- ScaleData(seurat_obj)
 
 #PCA
-seurat_obj <- RunPCA(seurat_obj, npcs = 20, features = rownames(seurat_obj))
+seurat_obj <- RunPCA(seurat_obj, npcs = 10, features = rownames(seurat_obj))
 
 ElbowPlot(seurat_obj)
 
 #Neighbors + clustering
-seurat_obj <- FindNeighbors(seurat_obj, dims = 1:20)
+seurat_obj <- FindNeighbors(seurat_obj, dims = 1:10)
 
 seurat_obj <- FindClusters(seurat_obj, resolution = 0.4)
 
 #Visualization
-seurat_obj<- RunUMAP(seurat_obj, dims = 1:20)
+seurat_obj<- RunUMAP(seurat_obj, dims = 1:10)
 
-DimPlot(seurat_obj, reduction = "umap")
+table(seurat_obj@meta.data$seurat_clusters)
+
+#--------------
+# FILTERING CR
+#--------------
+# Count cells per cluster
+cluster_counts <- table(seurat_obj$seurat_clusters)
+
+# Keep clusters with >= 200 cells
+keep_clusters <- names(cluster_counts[cluster_counts >= 200])
+
+keep_clusters
+
+seurat_obj_CR_filtered <- subset(
+  seurat_obj,
+  idents = keep_clusters
+)
+
+table(seurat_obj_CR_filtered@meta.data$seurat_clusters)
+
+Idents(seurat_obj_CR_filtered) <- "seurat_clusters"
+
+clusters_to_keep <- c()
+seurat_obj_CR_filtered <- subset(
+  seurat_obj_CR_filtered,
+  idents=clusters_to_keep
+)
+
+table(seurat_obj_CR_filtered$seurat_clusters)
+
+DimPlot(seurat_obj_CR_filtered, reduction = "umap",label=TRUE)
+
+clusters_to_remove <- c()
+seurat_obj_CR_filtered <- subset(
+  seurat_obj_CR_filtered,
+  subset = !seurat_clusters %in% clusters_to_remove
+)
+DimPlot(seurat_obj_CR_filtered, reduction = "umap",label=TRUE)
+
+#Normalize marker intensities
+seurat_obj <- NormalizeData(seurat_obj_CR_filtered, normalization.method = "LogNormalize")
+
+#Find variable markers (optional but OK)
+#seurat_obj <- FindVariableFeatures(seurat_obj)
+
+#Scale
+seurat_obj_CR_filtered <- ScaleData(seurat_obj_CR_filtered)
+
+#PCA
+seurat_obj_CR_filtered <- RunPCA(seurat_obj_CR_filtered, npcs = 10, features = rownames(seurat_obj_CR_filtered))
+
+ElbowPlot(seurat_obj_CR_filtered)
+
+#Neighbors + clustering
+seurat_obj_CR_filtered <- FindNeighbors(seurat_obj_CR_filtered, dims = 1:10)
+
+seurat_obj_CR_filtered <- FindClusters(seurat_obj_CR_filtered, resolution = 0.4)
+
+#Visualization
+seurat_obj_CR_filtered<- RunUMAP(seurat_obj_CR_filtered, dims = 1:10)
+
+table(seurat_obj_CR_filtered@meta.data$seurat_clusters)
 
 DimPlot(
-  seurat_obj,
-  reduction = "spatial_",
-  group.by = "Phenotype"
-)+NoLegend()
+  seurat_obj_CR_filtered,
+  reduction = "umap",
+  group.by = "seurat_clusters",
+  label = TRUE
+)
 
 markers <- FindAllMarkers(
-  seurat_obj,
+  seurat_obj_CR_filtered,
   only.pos = TRUE,        # only markers higher in the cluster
   min.pct = 0.25,         # marker expressed in ≥25% of cells
   logfc.threshold = 0.25  # effect size threshold
@@ -513,18 +592,146 @@ top_markers <- markers %>%
 top_markers
 
 DoHeatmap(
-  seurat_obj,
+  seurat_obj_CR_filtered,
   features = unique(top_markers$gene)
 )
 
-DotPlot(
-  seurat_obj_TLS,
-  features = unique(top_markers$gene)
-) + RotatedAxis()
+
+# clusters of roi1
+clusters = c("0", "2", "3", "4", "6", "8", "18", "19", "22")
+
+seurat_obj_CR_final <- subset(seurat_obj_CR_filtered, idents=clusters)
+
+seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize")
+
+#Find variable markers (optional but OK)
+#seurat_obj <- FindVariableFeatures(seurat_obj)
+
+#Scale
+seurat_obj <- ScaleData(seurat_obj_CR_final)
+
+#PCA
+seurat_obj <- RunPCA(seurat_obj_CR_final, npcs = 10, features = rownames(seurat_obj_CR_final))
+
+ElbowPlot(seurat_obj_CR_final)
+
+#Neighbors + clustering
+seurat_obj_CR_final <- FindNeighbors(seurat_obj_CR_final, dims = 1:10)
+
+seurat_obj_CR_final <- FindClusters(seurat_obj_CR_final, resolution = 0.4)
+
+#Visualization
+seurat_obj_CR_final<- RunUMAP(seurat_obj_CR_final, dims = 1:10)
+
+
+
+
+
+
+
+list(seurat_obj_CR_final@active.ident)
+
+new_cluster_id <- c("Exhausted CD4+ T cells",
+                    "Exhausted T cells",
+                    "Exhausted CD4+ T cells",
+                    "CD19+ CD11c+ cells", 
+                    "Tumour infiltrating immune cells",
+                    "Tumour infiltrating immune cells",
+                    "Exhausted CD8+ T cells",
+                    "Tumour infiltrating cDC1s",
+                    "Exhausted CD8+ T cells",
+                    "Tumour infiltrating cDC1s",
+                    "cDC1s",
+                    "Cytotoxic CD8+ T cells",
+                    "Exhausted T cells",
+                    "CD163+ macrophages")
+names(new_cluster_id) <- levels(seurat_obj_CR_final)
+
+seurat_obj_CR_final <- RenameIdents(seurat_obj_CR_final, new_cluster_id)
+  
+DimPlot(seurat_obj_CR_final, reduction = "umap",label=TRUE)
+
+DimPlot(seurat_obj_CR_final, reduction = "spatial_")
+saveRDS(seurat_obj_CR_final,file="/Users/chetanav/Documents/LU/SEM2/BINP37/Q/Seurat_Output/seurat_obj_cr_final_roi1.rds")
+
+df_CR_Final <- data.frame(
+  cell_id = rownames(seurat_obj_CR_final@meta.data),
+  x = seurat_obj_CR_final@meta.data$Centroid_X_um,
+  y = seurat_obj_CR_final@meta.data$Centroid_Y_um,
+  annotation = Idents(seurat_obj_CR_final)
+)
+
+# Step 1: Create a summary of cluster centroids
+cluster_summary_centroids <- df_CR_Final %>%
+  group_by(annotation) %>%
+  summarise(
+    centroid_x = mean(x, na.rm = TRUE),
+    centroid_y = mean(y, na.rm = TRUE)
+  )
+
+# Step 2: Calculate pairwise distances between clusters
+distance_matrix_centroids <- dist(cluster_summary_centroids[, c("centroid_x", "centroid_y")])
+
+#create a hierarchic clustering
+hc <- hclust(distance_matrix_centroids)
+
+#plot dendrogram
+plot(hc, main = "Dendrogram of Cluster Pairwise Distances ", xlab = "Clusters", sub = "", cex = 0.9)
+
+#plot with the names of the clusters
+subcluster_names <- cluster_summary_centroids$annotation
+plot(hc, main = "Dendrogram of Cluster Pairwise Distances ROI_TC68",
+     xlab = "Clusters", sub = "", cex = 0.9, labels = subcluster_names)
+
+
+
+DimPlot(
+  subset(seurat_obj_CR_final, idents = c("Cytotoxic CD8+ T cells", "cDC1s")),
+  reduction = "spatial_"
+  
+)
+
+
+
+
+
+
+#number of cells in each cluster
+table(seurat_obj_CR_final@meta.data$seurat_clusters)
+
+# to identify which has cd8 cluster
+cd8_table <- table(
+  seurat_obj$seurat_clusters,
+  seurat_obj$Phenotype
+)
+
+cd8_table[, "CD8+ T cells"]
+
+# proportions within each cluster
+prop.table(
+  table(seurat_obj$seurat_clusters, seurat_obj$Phenotype),
+  margin = 1
+)
+
+#will not use phenotype
+#visual way to check that
+DimPlot(
+  seurat_obj,
+  reduction = "umap",
+  group.by = "Phenotype"
+)
+
+
+DimPlot(
+  seurat_obj_CR_final,
+  reduction = "spatial_",
+  group.by = "seurat_clusters",
+)
+
 
 VlnPlot(
-  seurat_obj_TLS,
-  features = c("Cell: Opal 480", "Cell: Opal 570", "Cell: Opal 690", "Cell: Opal 520", "Cell: Opal 620"),
+  seurat_obj,
+  features = c("SPP1 (5-PE)","CD11c (16-APC)"),
   stack = TRUE
 )
 
@@ -549,56 +756,12 @@ ggplot(df_plot, aes(x = Cluster, y = Count, fill = Phenotype)) +
   theme_minimal() +
   labs(title = "Phenotype composition per cluster", y = "Cell count") 
 
-DimPlot(
-  seurat_obj_TLS,
-  reduction = "spatial",
-  group.by = "seurat_clusters", label =TRUE
-)
 
-
-##cross-k
+##cross-k spiat analysis 
 
 df_cross <- calculate_cross_functions(general_format_image, method = "Kcross", 
-                                      cell_types_of_interest = c("TIM3+CD4+ T cells","CD8+ T cells_cDC1s region"), 
+                                      cell_types_of_interest = c("CD8+ T cells","CD163+ macrophages"), 
                                       feature_colname ="Phenotype",
-                                      dist = 60)
-
-
-m1<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "LAMP3+DCs_CXCL9+ macrophages", 
-                         target_celltype = "SPP1+ macrophages", radius=110, feature_colname ="Phenotype")
-
-m1
-
-m2<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "cDC1s", 
-                         target_celltype = "FOXP3+CD4+ cells", radius=110, feature_colname ="Phenotype")
-
-m2
-
-
-m3<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "cDC1s", 
-                         target_celltype = "CD8+ T cells_cDC1s region", radius=100, feature_colname ="Phenotype")
-m3
-
-
-m4<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "CCR7/LAMP3 DCs", 
-                         target_celltype = "CD8+ cells", radius=100, feature_colname ="Phenotype")
-m4
-
-m5<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "IDO+ cells", 
-                         target_celltype = "CD8+ cells", radius=100, feature_colname ="Phenotype")
-m5
-
-m6<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "CCR7+ cells", 
-                         target_celltype = "CD8+ cells", radius=100, feature_colname ="Phenotype")
-m6
-
-m7<-mixing_score_summary(spe_object = general_format_image, reference_celltype = "IDO+ cells", 
-                         target_celltype = "PanCK/CD8 region", radius=100, feature_colname ="Phenotype")
-m7
-
-
-
-
-
+                                      dist = 30)
 
 

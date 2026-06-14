@@ -1,5 +1,5 @@
 #MACSIMA ROIs 
-
+rm(list = ls())
 #ROI1
 
 library("SPIAT")
@@ -392,7 +392,7 @@ colnames(df_CR)
 x <- as.numeric(df_CR$`X_um`)
 y <- as.numeric(df_CR$`Y_um`)
 
-# 6. Create SPIAT objec
+# 6. Create SPIAT object
 general_format_image <- format_image_to_spe(
   format = "general",
   intensity_matrix = int_matrix,
@@ -529,22 +529,18 @@ table(seurat_obj_CR_filtered@meta.data$seurat_clusters)
 
 Idents(seurat_obj_CR_filtered) <- "seurat_clusters"
 
-clusters_to_keep <- c()
-seurat_obj_CR_filtered <- subset(
-  seurat_obj_CR_filtered,
-  idents=clusters_to_keep
-)
-
-table(seurat_obj_CR_filtered$seurat_clusters)
-
 DimPlot(seurat_obj_CR_filtered, reduction = "umap",label=TRUE)
 
-clusters_to_remove <- c()
+clusters_to_remove <- c("11", "17", "10", "23", "21", "20", "16", "14", "12", "15")
 seurat_obj_CR_filtered <- subset(
   seurat_obj_CR_filtered,
   subset = !seurat_clusters %in% clusters_to_remove
 )
 DimPlot(seurat_obj_CR_filtered, reduction = "umap",label=TRUE)
+
+
+
+
 
 #Normalize marker intensities
 seurat_obj <- NormalizeData(seurat_obj_CR_filtered, normalization.method = "LogNormalize")
@@ -577,6 +573,10 @@ DimPlot(
   label = TRUE
 )
 
+
+
+
+
 markers <- FindAllMarkers(
   seurat_obj_CR_filtered,
   only.pos = TRUE,        # only markers higher in the cluster
@@ -602,6 +602,7 @@ clusters = c("0", "2", "3", "4", "6", "8", "18", "19", "22")
 
 seurat_obj_CR_final <- subset(seurat_obj_CR_filtered, idents=clusters)
 
+#Normalize
 seurat_obj <- NormalizeData(seurat_obj, normalization.method = "LogNormalize")
 
 #Find variable markers (optional but OK)
@@ -648,8 +649,12 @@ new_cluster_id <- c("Exhausted CD4+ T cells",
 names(new_cluster_id) <- levels(seurat_obj_CR_final)
 
 seurat_obj_CR_final <- RenameIdents(seurat_obj_CR_final, new_cluster_id)
+
+#Revert to original plot
+#Idents(seurat_obj_CR_final) <- "seurat_clusters"
   
-DimPlot(seurat_obj_CR_final, reduction = "umap",label=TRUE)
+DimPlot(seurat_obj_CR_final, reduction = "umap",label=TRUE,repel = TRUE)
+DimPlot(seurat_obj_CR_final, reduction = "umap",repel = TRUE)
 
 DimPlot(seurat_obj_CR_final, reduction = "spatial_")
 saveRDS(seurat_obj_CR_final,file="/Users/chetanav/Documents/LU/SEM2/BINP37/Q/Seurat_Output/seurat_obj_cr_final_roi1.rds")
@@ -675,12 +680,12 @@ distance_matrix_centroids <- dist(cluster_summary_centroids[, c("centroid_x", "c
 #create a hierarchic clustering
 hc <- hclust(distance_matrix_centroids)
 
-#plot dendrogram
+#plot dendogram
 plot(hc, main = "Dendrogram of Cluster Pairwise Distances ", xlab = "Clusters", sub = "", cex = 0.9)
 
 #plot with the names of the clusters
 subcluster_names <- cluster_summary_centroids$annotation
-plot(hc, main = "Dendrogram of Cluster Pairwise Distances ROI_TC68",
+plot(hc, main = "Dendrogram of Cluster Pairwise Distances ROI01",
      xlab = "Clusters", sub = "", cex = 0.9, labels = subcluster_names)
 
 

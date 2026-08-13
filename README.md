@@ -324,16 +324,18 @@ sessionInfo()
 
 ## References
 
-1. Ferris RL. Immunology and immunotherapy of head and neck cancer. *J Clin Oncol.* 2015;33(29):3293–3304.
-2. Schneider WM, Chevillotte MD, Rice CM. Interferon-stimulated genes: a complex web of host defenses. *Annu Rev Immunol.* 2014;32:513–545.
-3. Viola A, et al. The metabolic signature of macrophage responses. *Front Immunol.* 2019;10:1462.
-4. Goltsev Y, et al. Deep profiling of mouse splenic architecture with CODEX multiplexed imaging. *Cell.* 2018;174(4):968–981.
-5. Gut G, Herrmann MD, Pelkmans L. Multiplexed protein maps link subcellular organization to cellular states. *Science.* 2018;361(6401):eaar7042.
-6. Schindelin J, et al. Fiji: an open-source platform for biological-image analysis. *Nat Methods.* 2012;9(7):676–682.
-7. Bankhead P, et al. QuPath: Open source software for digital pathology image analysis. *Sci Rep.* 2017;7:16878.
-8. Wickham H. *ggplot2: Elegant Graphics for Data Analysis.* Springer-Verlag; 2016.
-9. McInnes L, Healy J, Melville J. UMAP: Uniform manifold approximation and projection. *arXiv.* 2018:1802.03426.
-10. Gu Z, Eils R, Schlesner M. Complex heatmaps reveal patterns and correlations in multidimensional genomic data. *Bioinformatics.* 2016;32(18):2847–2849.
-11. Tokunaga R, et al. CXCL9, CXCL10, CXCL11/CXCR3 axis for immune activation. *Cancer Treat Rev.* 2018;63:40–47.
-12. Thommen DS, Schumacher TN. T cell dysfunction in cancer. *Cancer Cell.* 2018;33(4):547–562.
-13. Benci JL, et al. Tumor interferon signaling regulates a multigenic resistance program to immune checkpoint blockade. *Cell.* 2016;167(6):1540–1554.
+1. Ferris RL. Immunology and immunotherapy of head and neck cancer. J Clin Oncol. 2015;33(29):3293–3304. doi:10.1200/JCO.2015.61.1509
+2. Mantovani A, Sica A, Sozzani S, Allavena P, Vecchi A, Locati M. The chemokine system in diverse forms of macrophage activation and polarization. Trends Immunol. 2004;25(12):677–686. doi:10.1016/j.it.2004.09.015
+3. Goltsev Y, Samusik N, Kennedy-Darling J, et al. Deep profiling of mouse splenic architecture with CODEX multiplexed imaging. Cell. 2018;174(4):968–981.e15. doi:10.1016/j.cell.2018.07.010
+4. Gut G,  Herrmann MD, Pelkmans L. Multiplexed protein maps link subcellular organization to cellular states. Science. 2018;361(6401):eaar7042. doi:10.1126/science.aar7042
+5. Schindelin J, Arganda-Carreras I, Frise E, et al. Fiji: an open-source platform for biological-image analysis. Nat Methods. 2012;9(7):676–682. doi:10.1038/nmeth.2019
+6. Bankhead P, Loughrey MB, Fernández JA, et al. QuPath: Open source software for digital pathology image analysis. Sci Rep. 2017;7:16878. doi:10.1038/s41598-017-17204-5
+7. Wickham H. ggplot2: Elegant Graphics for Data Analysis. New York: Springer-Verlag; 2016.
+8. McInnes L, Healy J, Melville J. UMAP: Uniform manifold approximation and projection for dimension reduction. arXiv. 2018. arXiv:1802.03426.
+9. Gu Z, Eils R, Schlesner M. Complex heatmaps reveal patterns and correlations in multidimensional genomic data. Bioinformatics. 2016;32(18):2847–2849. doi:10.1093/bioinformatics/btw313
+10. Schneider WM, Chevillotte MD, Rice CM. Interferon-stimulated genes: a complex web of host defenses. Annu Rev Immunol. 2014;32:513–545. doi:10.1146/annurev-immunol-032713-120231
+11. Wack A, Terczyńska-Dyla E, Hartmann R. Guarding the frontiers: the biology of type III interferons. Nat Immunol. 2015;16(8):802–809. doi:10.1038/ni.3212
+12. Tokunaga R, Zhang W, Naseem M, et al. CXCL9, CXCL10, CXCL11/CXCR3 axis for immune activation – a target for novel cancer therapy. Cancer Treat Rev. 2018;63:40–47. doi:10.1016/j.ctrv.2017.11.007
+13. Rodriques SG, Stickels RR, Goeva A, et al. Slide-seq: A scalable technology for measuring genome-wide expression at high spatial resolution. Science. 2019;363(6434):1463–1467. doi:10.1126/science.aaw1219
+14. Aebi M, Fäh J, Hurt N, et al. cDNA structures and regulation of two interferon-induced human Mx proteins. Mol Cell Biol. 1989;9(11):5062–5072. doi:10.1128/MCB.9.11.5062 
+15. Sheather SJ, Jones MC. A reliable data-based bandwidth selection method for kernel density estimation. J R Stat Soc Series B Stat Methodol. 1991;53(3):683–690. doi:10.1111/j.2517-6161.1991.tb01857.x

@@ -45,7 +45,7 @@ The workflow was applied to **nine ROIs** across **four tissue samples**:
 
 | ROI Group | ROIs | Tissue |
 |---|---|---|
-| ROI1 | roi1 | Additional tonsillar sample |
+| ROI1 | roi1 | Tonsillar cancer (TC70) |
 | ROI_TC68 | roi2, roi3, roi4, roi5 | Tonsillar cancer (TC68) |
 | ROI_CTRL | roi6, roi7 | Control tonsil |
 | ROI_TC65 | roi8, roi9 | Tonsillar cancer (TC65) |
@@ -90,6 +90,7 @@ DAPI was included in all composites for nuclear segmentation and is excluded fro
 | [Fiji / ImageJ](https://fiji.sc/) | ≥ 2.9 | Image preprocessing and composite generation |
 | [QuPath](https://qupath.github.io/) | 0.7.0 | Cell detection and intensity extraction |
 | [R](https://www.r-project.org/) | ≥ 4.2 | QC, normalization, gating, clustering (`qc.R`) |
+| RStudio | 2025.09.2+418 | IDE for R analysis |
 
 ### R Packages
 
@@ -105,7 +106,11 @@ install.packages(c(
   "ComplexHeatmap", # clustered heatmaps
   "dendextend",     # dendrogram visualization
   "ks"              # Sheather-Jones KDE for bimodal gating
+  "reshape2",     # dendrogram visualization
+  "Seurat",       # clustering (v5.1.0)
 ))
+# Bioconductor
+BiocManager::install("SpatialExperiment")
 ```
 
 ## Repository Structure
@@ -233,6 +238,12 @@ All downstream steps (QC, normalization, gating, ROI integration, consolidation,
 # Set your working directory to the repo root, then:
 source("qc.R")
 ```
+Step 8: qc.R — Clustering & Visualization
+- Scale matrix, run UMAP
+- Seurat: SNN graph + Louvain clustering
+- Hierarchical heatmap (ComplexHeatmap)
+- Pairwise distance dendrograms (stats + ggplot2 + reshape2)
+- Save plots → Q/plots/roi*/
 
 Input files are read from `Q/measurement/roi<N>/Comp<X>ROI<N>.txt`.
 All outputs are written automatically to their respective subdirectories under `Q/measurement/roi<N>/` and `Q/plots/`.
@@ -276,26 +287,30 @@ All outputs are written automatically to their respective subdirectories under `
 
 ## Results Summary
 
-Unsupervised UMAP analysis across all four tissue samples identified **twelve distinct immune-cell populations**:
+Unsupervised UMAP analysis across TC70 and TC65 tissue samples identified **eight distinct immune-cell populations**:
 
-**Myeloid (7):**
-- `cDC1s` — CLEC9A+ XCR1+, conventional cross-presenting DCs
-- `MX1+ cDC1s` — CLEC9A+ XCR1+ MX1+, ISG-expressing interferon-activated cDC1s
-- `IFNA2+ cDC1s` — CLEC9A+ XCR1+ IFNA2+, type I interferon-producing cDC1s
-- `CD123+ CD11c+ cells` — transitional pDC/cDC population
-- `CXCL9− Tissue-resident macrophages` — homeostatic macrophages (enriched in CTRL)
-- `CXCL9+ Tissue-resident macrophages` — IFN-γ-activated tissue-resident macrophages
-- `CXCL9+ CXCL10+ macrophages` — dual chemokine-producing macrophages
-- `CD300E+ CXCL9+ IFNA2+ macrophages` — highly activated innate myeloid population
-- `CXCL9+ Myeloid-enriched cluster` — mixed CXCL9-high myeloid niche
+**For ROI1 (TC70):**
 
-**Lymphoid (3):**
-- `Epithelial-resident CD4+ T cells` — CD4+ PanCK+, tissue-adapted T cells
-- `Epithelial-resident CD8+ T cells` — CD8a+ PanCK+, tissue-adapted cytotoxic T cells
-- `CD19+ CD11c+ cells` — antigen-experienced / atypical B cells
+- Exhausted CD4+ T cells (TIM3, CD4)
+- Exhausted CD8+ T cells (TIM3, CD8a)
+- Exhausted T cells mixed (TIM3, CD4, CD8a)
+- Cytotoxic CD8+ T cells (GZMB, CD8a)
+- Tumour infiltrating immune cells (PanCK, CD4, CD8a)
+- cDC1s (CLEC9A, CD11c, XCR1)
+- Tumour infiltrating cDC1s (CLEC9A, PanCK, CD11c)
+- CD163+ macrophages (IFNA2, CD163, CD11c)
 
-**Other:**
-- `Others` — cells not meeting specific multi-marker thresholds
+**For ROI_TC65:**
+
+- CD19+ cells (CD8, CD11c, CD19)
+- Exhausted CD4+ T cells (TIM3, CD4)
+- CD123+ pDC1s (CD123)
+- MX1+ cDC1s (MX1, CLEC9A)
+- cDC1s (CLEC9A, XCR1)
+- CD163+ CXCL9+ macrophages (CD163, CXCL9)
+- Tumour infiltrating CD4+ T cells (PanCK)
+- Tumour infiltrating cDC1s (CLEC9A, PanCK)
+
 
 ## Reproducibility
 
@@ -330,7 +345,11 @@ sessionInfo()
 4. Gut G,  Herrmann MD, Pelkmans L. Multiplexed protein maps link subcellular organization to cellular states. Science. 2018;361(6401):eaar7042. doi:10.1126/science.aar7042
 5. Schindelin J, Arganda-Carreras I, Frise E, et al. Fiji: an open-source platform for biological-image analysis. Nat Methods. 2012;9(7):676–682. doi:10.1038/nmeth.2019
 6. Bankhead P, Loughrey MB, Fernández JA, et al. QuPath: Open source software for digital pathology image analysis. Sci Rep. 2017;7:16878. doi:10.1038/s41598-017-17204-5
+<<<<<<< HEAD
 7. Wickham H. ggplot2: Elegant Graphics for Data Analysis. New York: Springer-Verlag; 2016.
+=======
+7. Wickham H. ggplot2: Elegant Graphics for Data Analysis. New York: Springer-Verlag; 2016
+>>>>>>> 8f79e47 (Update Report and README with new changes)
 8. McInnes L, Healy J, Melville J. UMAP: Uniform manifold approximation and projection for dimension reduction. arXiv. 2018. arXiv:1802.03426.
 9. Gu Z, Eils R, Schlesner M. Complex heatmaps reveal patterns and correlations in multidimensional genomic data. Bioinformatics. 2016;32(18):2847–2849. doi:10.1093/bioinformatics/btw313
 10. Schneider WM, Chevillotte MD, Rice CM. Interferon-stimulated genes: a complex web of host defenses. Annu Rev Immunol. 2014;32:513–545. doi:10.1146/annurev-immunol-032713-120231
@@ -339,3 +358,7 @@ sessionInfo()
 13. Rodriques SG, Stickels RR, Goeva A, et al. Slide-seq: A scalable technology for measuring genome-wide expression at high spatial resolution. Science. 2019;363(6434):1463–1467. doi:10.1126/science.aaw1219
 14. Aebi M, Fäh J, Hurt N, et al. cDNA structures and regulation of two interferon-induced human Mx proteins. Mol Cell Biol. 1989;9(11):5062–5072. doi:10.1128/MCB.9.11.5062 
 15. Sheather SJ, Jones MC. A reliable data-based bandwidth selection method for kernel density estimation. J R Stat Soc Series B Stat Methodol. 1991;53(3):683–690. doi:10.1111/j.2517-6161.1991.tb01857.x
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8f79e47 (Update Report and README with new changes)
